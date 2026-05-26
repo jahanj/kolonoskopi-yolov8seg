@@ -20,26 +20,30 @@ Kolorektal kanser (KRK), dünya genelinde kansere bağlı ölümler arasında ü
 
 ## 1. Giriş
 
-Kolorektal kanser (KRK), 2020 yılı küresel kanser istatistiklerine göre yıllık yaklaşık 1,93 milyon yeni vaka ve 935 bin ölüm ile tüm kanserler arasında üçüncü en sık görülen ve ikinci en ölümcül kanser türüdür [1]. KRK olgularının büyük çoğunluğu, kolon mukozasındaki iyi huylu adenomatöz poliplerin uzun süreli neoplastik dönüşümü sonucu gelişmektedir. Bu süreç klinik olarak yıllar boyunca asemptomatik ilerlediği için, kolonoskopik tarama sırasında poliplerin erken dönemde tespit edilip rezeke edilmesi, KRK mortalitesini doğrudan azaltan en etkili müdahaledir [8]. Buna karşın, yapılan tandem kolonoskopi çalışmaları, deneyimli endoskopistler tarafından bile poliplerin %22 ile %28 arasında bir oranla kaçırıldığını belgelemektedir [10]. Bu kaçırma oranının başlıca nedenleri arasında klinisyen yorgunluğu, görsel dikkat sınırlılıkları, hızlı geri çekilme manevraları ve poliplerin tipine bağlı görsel zorluklar (düz, sapsız veya küçük lezyonlar) yer almaktadır.
+Kolorektal kanser (KRK) günümüzde halen büyük bir halk sağlığı sorunudur. 2020 verilerine göre dünyada her yıl yaklaşık 1,93 milyon kişiye KRK tanısı konuyor; bu hastalardan 935 bini hayatını kaybediyor [1]. Bu rakamlar KRK'yi tüm kanser türleri arasında üçüncü sıraya, ölüm sayısı açısından ise ikinci sıraya yerleştiriyor.
 
-Bu sorunun çözümüne yönelik son on yılda yapay zekâ (YZ) tabanlı bilgisayar destekli tespit (CADe) ve karakterizasyon (CADx) sistemleri önemli ilerleme kaydetmiştir [11], [12]. Geleneksel görüntü işleme yöntemlerinden derin öğrenme tabanlı yaklaşımlara geçiş, segmentasyon doğruluğunu kayda değer biçimde artırmıştır. Bununla birlikte, mevcut çoğu akademik yaklaşımın yalnızca segmentasyon doğruluğunu hedeflemesi, klinik akış içinde gerçek zamanlı çalışabilirlik ve klinisyene anlamlı bir karar önerisi sunma boyutlarını ikinci plana itmektedir. Klinik pratikte bir sistemin değer üretebilmesi için (i) gerçek zamanlı (≥25 FPS) çalışması, (ii) düşük yanlış pozitif oranıyla klinisyen güvenini sürdürmesi ve (iii) yalnızca "polip bulundu" ikili çıktısının ötesinde, lezyonun klinik dikkat öncelliği konusunda yapılandırılmış bir öneri sunması gerekmektedir [9].
+KRK olgularının büyük bölümü aslında bir gecede ortaya çıkmıyor. Kolon mukozasında başlangıçta zararsız görünen adenomatöz polipler, yıllar içinde sessizce kötü huylu hale dönüşüyor. Süreç asemptomatik ilerlediği için hastalar genellikle ilerlemiş evrede başvuruyor. Bu durum, polipleri erken aşamada bulup çıkartmayı KRK mortalitesini düşürmenin en etkili yolu haline getiriyor [8].
+
+Peki polipler her zaman yakalanabiliyor mu? Maalesef hayır. Tandem kolonoskopi çalışmalarında, deneyimli endoskopistlerin bile poliplerin %22 ila %28'ini kaçırdığı tespit edilmiştir [10]. Bu yüksek kaçırma oranının arkasında birkaç pratik neden var: uzun süren prosedürlerde klinisyen yorgunluğu, görsel dikkatin sınırlılığı, geri çekilme manevralarının fazla hızlı yapılması ve poliplerin görsel olarak zor tipleri (düz, sapsız ya da küçük lezyonlar).
+
+Son on yılda yapay zekâ tabanlı bilgisayar destekli tespit (CADe) ve karakterizasyon (CADx) sistemleri bu açığı kapatmaya yönelik ciddi mesafe kat etti [11], [12]. Klasik görüntü işleme yöntemlerinden derin öğrenmeye geçiş, segmentasyon doğruluğunu belirgin biçimde artırdı. Ancak literatürdeki birçok çalışma yalnızca doğruluğa odaklanıyor; gerçek zamanlı çalışabilirlik ve klinisyene anlamlı bir karar önerisi sunma konularını ikinci plana atıyor. Halbuki klinik pratikte bir sistemin gerçekten kullanışlı olabilmesi için üç şartı aynı anda sağlaması gerekiyor: (i) gerçek zamanlı olmalı (en az 25 FPS), (ii) yanlış pozitif oranı düşük olmalı ki klinisyen sisteme güvenini yitirmesin, (iii) sadece "polip var/yok" cevabı vermenin ötesine geçip lezyonun ne kadar önemli olduğunu da iletmeli [9].
 
 ### 1.1. Problem Tanımı
 
-Bu çalışmada ele alınan mühendislik problemi şu şekilde tanımlanmaktadır: *Gerçek zamanlı kolonoskopi video akışı üzerinde piksel düzeyinde polip segmentasyonu yapan; segmentasyon çıktısının niceliksel özelliklerinden (alan, güven, kararlılık) faydalanarak klinisyene yapılandırılmış bir risk seviyesi raporlayan, böylece ham segmentasyon maskelerini doğrudan klinik karara dönüştürebilen, hesaplama açısından uç-cihaz uyumlu (edge-deployable) bir karar destek sistemi geliştirilebilir mi?*
+Bu çalışmada cevap aradığım mühendislik sorusu şu: *Kolonoskopi video akışı üzerinde piksel seviyesinde polip segmentasyonu yapan ve segmentasyon çıktısının ölçülebilir niteliklerinden (alan, güven, zamansal kararlılık) yararlanarak klinisyene yapılandırılmış bir risk seviyesi öneren, aynı zamanda gömülü cihazlarda da çalışabilecek hafiflikte bir karar destek sistemi tasarlanabilir mi?*
 
 ### 1.2. Amaç ve Katkılar
 
-Bu çalışmanın temel amacı, yukarıdaki problem tanımına yanıt veren bütünleşik bir sistem önerip değerlendirmektir. Çalışmanın katkıları aşağıdaki gibidir:
+Çalışmanın temel amacı yukarıdaki soruya somut bir cevap üretmek. Bu doğrultuda dört ana katkı sağlanmıştır:
 
-1. **Mimari katkı:** Polip segmentasyonu için YOLOv8-Seg mimarisinin Kvasir-SEG üzerinde sistematik biçimde uyarlanması ve değerlendirilmesi.
-2. **Karar destek katkısı:** Segmentasyon çıktısı üzerinde tanımlanmış üç seviyeli risk skorlama fonksiyonu ile ham maskelerin yapılandırılmış klinik öneriye dönüştürülmesi.
-3. **Değerlendirme katkısı:** Doğruluk (mIoU, Dice, mAP@0.5), klinik metrikler (Hassasiyet, Özgüllük) ve sistem metriklerinin (FPS, GPU bellek) birlikte raporlandığı çok boyutlu değerlendirme protokolünün uygulanması.
-4. **Tekrarlanabilirlik katkısı:** Tüm eğitim/değerlendirme kodları, ön işleme adımları ve hiperparametreler kamuya açık şekilde yayınlanmıştır.
+1. **Mimari tarafta:** Polip segmentasyonu için YOLOv8-Seg mimarisi Kvasir-SEG veri setine sistematik biçimde uyarlandı ve değerlendirildi.
+2. **Karar destek tarafında:** Ham segmentasyon maskeleri, üç seviyeli (Düşük / Orta / Yüksek) bir risk fonksiyonu aracılığıyla klinisyene yorumlanabilir bir öneriye dönüştürüldü.
+3. **Değerlendirme tarafında:** Sadece doğruluk metrikleri (mIoU, Dice, mAP@0.5) değil; klinik metrikler (Hassasiyet, Özgüllük) ve sistem metrikleri (FPS, gecikme, GPU bellek) birlikte raporlandı.
+4. **Tekrarlanabilirlik tarafında:** Tüm kodlar, ön işleme adımları, eğitim hiperparametreleri ve eğitilmiş model ağırlığı kamuya açık olarak paylaşıldı.
 
 ### 1.3. Makalenin Organizasyonu
 
-Makalenin geri kalanı şu şekilde düzenlenmiştir: 2. Bölüm ilgili literatürü özetlemekte; 3. Bölüm önerilen sistemin veri, mimari ve karar destek bileşenlerini detaylandırmaktadır. 4. Bölüm deneysel bulguları sunmakta; 5. Bölüm sonuçları klinik ve teknik açıdan tartışmaktadır. 6. Bölüm çalışmayı sonuçlandırmakta ve gelecekteki araştırma yönlerini önermektedir.
+Makalenin geri kalanı şu sırayı izliyor: Bölüm 2 ilgili literatürü özetliyor. Bölüm 3, önerilen sistemin veri seti, ön işleme, mimari ve karar destek tasarımını detaylandırıyor. Bölüm 4 deneysel bulguları sunuyor. Bölüm 5 sonuçları klinik ve teknik açıdan tartışıyor. Bölüm 6 çalışmayı toparlayıp gelecekteki araştırma hatlarını paylaşıyor.
 
 ---
 
@@ -353,35 +357,51 @@ Test bölmesinde değişen güven eşikleri için Precision–Recall eğrisi Şe
 
 ## 5. Tartışma
 
-Bu çalışma, kolonoskopik polip segmentasyonu için YOLOv8-Seg mimarisinin uygulanabilirliğini ve segmentasyon çıktısı üzerine kurulu yapılandırılmış bir karar destek mekanizmasının değerini araştırmıştır. Elde edilen deneysel bulgular üç temel gözleme ışık tutmaktadır.
+Deney sonuçları üzerine birkaç önemli gözlem yapılabilir. Bu bölümde sonuçları teknik ve klinik açıdan değerlendirip çalışmanın sınırlılıklarına da değiniyorum.
 
-**Doğruluk–hız dengesi.** YOLOv8n-Seg, parametre sayısının (~3.4 M) PraNet'e (~32.5 M) kıyasla yaklaşık on kat daha küçük olmasına karşın, Kvasir-SEG test bölmesinde Dice = 0.858 değerine ulaşmıştır. Bu sonuç, literatürdeki PraNet (Dice = 0.898 [3]) ile arasındaki 0.040'lık göreceli farkı, modelin sağladığı 49.6 FPS hızı ve düşük bellek profili (157 MB) avantajıyla telafi etmektedir. Tablo 5'te görüldüğü üzere, bu çalışma Kvasir-SEG'de raporlanan U-Net (Dice = 0.818 [2]) ve ColonSegNet (Dice = 0.821) gibi alternatiflerden daha yüksek doğruluk, PraNet'ten ise %65 daha fazla FPS ile çalışmaktadır. Klinik akışta gerçek zamanlı çalışabilirlik (≥25 FPS) zorunlu bir kabul kriteri olduğundan, bu denge örneğinin klinik konuşlandırma için tercih edilebilir bir profil oluşturduğu değerlendirilmektedir.
+**Doğruluk ile hız arasında kurulan denge.** Sonuçlardaki en dikkat çekici bulgu, YOLOv8n-Seg modelinin parametre büyüklüğüne göre beklenmedik bir performans sergilemesi oldu. Model, sadece 3.4 milyon parametre ile Kvasir-SEG test setinde 0.858 Dice değerine ulaştı. Literatürdeki PraNet [3] modelinin Dice değeri ise 0.898 — yani bizim sonucumuza göre 0.040 daha yüksek. Peki bu fark gerçekten anlamlı mı? Karşılaştırmaya parametre sayısı ve hız boyutunu eklediğimizde durum değişiyor: PraNet 32.5 milyon parametreye sahip (yaklaşık 10 kat daha büyük) ve 30 FPS hızında çalışıyor. Bu çalışmada elde edilen 49.6 FPS değeri, kolonoskopi cihazlarının tipik kayıt hızının (25-30 FPS) yaklaşık iki katı. Klinik akışta gerçek zamanlılık zorunlu bir gereksinim olduğu için, küçük bir Dice kaybı karşılığında elde edilen bu hız ve hafiflik avantajı pratik açıdan oldukça değerli.
 
-**Karar destek modülünün katkısı.** Test setinde 0.873 precision ve 0.816 recall değerleri elde edilmiştir. Precision değerinin recall'dan belirgin biçimde yüksek olması, modelin "yanlış polip" bildirimlerini sınırlı tuttuğunu göstermektedir. Repici ve diğerlerinin [12] randomize klinik çalışmasında raporladığı üzere, klinik akışta CADe sistemlerinin benimsenmesinin önündeki başlıca engel "alarm yorgunluğu"dur. Bu çalışmada tanımlanan üç seviyeli risk yapısı (Düşük / Orta / Yüksek), tüm tespitlerin eşit ağırlıkta klinisyene iletilmesi yerine yalnızca yüksek olasılıklı tespitler için sesli uyarı tetiklenmesini sağlayarak bu sorunu hedef almaktadır. Önerilen risk fonksiyonundaki konumsal kararlılık (K) bileşeni, ardışık kare tutarlılığını ölçtüğü için tek-kare yanlış pozitiflerinin filtrelenmesinde etkili olması beklenmektedir; bu hipotezin niceliksel doğrulanması için video-tabanlı bir veri seti üzerinde ayrı bir ablasyon çalışması yapılmalıdır.
+U-Net [2] ile yapılan karşılaştırmada ise durum daha net: U-Net'in Dice değeri 0.818 olarak raporlanırken bu çalışmada elde edilen 0.858 değeri daha yüksek bir doğruluk anlamına geliyor. ColonSegNet (0.821) için de aynı durum geçerli.
 
-**Klinik öncelikler ve yanlış pozitiflerin maliyeti.** Hassan ve diğerlerinin [10] meta-analizi, AI-destekli CADe sistemlerinin polip tespit oranını yaklaşık %44 artırdığını ortaya koymaktadır; ancak benimsemeyi engelleyen en önemli faktör yanlış pozitif (yanlış uyarı) oranıdır. Bu çalışmadaki 0.873 precision değeri, beklenen yanlış pozitif oranının görece düşük tutulduğunu göstermektedir. P95 gecikme değerinin 64 ms olarak ölçülmesi (Tablo 6), uç durumlarda dahi sistemin görüntü başına 100 ms'den hızlı yanıt verdiğini doğrulamakta ve klinik kabul edilebilirlik eşiklerini karşılamaktadır.
+**Karar destek modülünün rolü.** Test setinde 0.873 precision ve 0.816 recall elde edildi. Burada precision'ın recall'dan belirgin biçimde yüksek olması ilginç bir bulgu. Yorumum şu: model, "polip" olduğundan emin olmadığı durumlarda alarm vermemeyi tercih ediyor. Klinik pratikte bunun değeri büyük. Repici ve diğerlerinin [12] randomize çalışmasında belirttiği gibi, klinisyenlerin CADe sistemlerini benimsememesinin başlıca sebebi "alarm yorgunluğu" — yani gereksiz uyarıların klinisyeni bezdirmesi. Bu çalışmada önerilen üç seviyeli risk yapısı (Düşük / Orta / Yüksek) tam olarak bu noktaya yanıt veriyor: tüm tespitleri eşit derecede ön plana çıkarmak yerine sadece "Yüksek" seviyedekiler için sesli uyarı tetikleniyor; Orta seviye sadece görsel işaret veriyor; Düşük seviye ise klinisyenin doğal akışını bozmuyor.
 
-**Eğitim dinamikleri.** Şekil 3'teki eğitim eğrileri, modelin ilk 30 epoch boyunca hızlı bir öğrenme dönemine girdiğini, 50. epoch civarında plato fazına geçtiğini ve 71. epoch'ta erken durdurma (patience=20) kriterinin tetiklendiğini göstermektedir. Bu, hiperparametre seçiminin (özellikle SGD momentum 0.937 ve kosinüs azaltma) Kvasir-SEG ölçeğinde aşırı öğrenme olmaksızın uygun bir öğrenme dinamiği sağladığını işaret etmektedir.
+Risk fonksiyonundaki konumsal kararlılık (K) bileşeni ayrıca dikkate değer. Tek bir karede ortaya çıkıp ardından kaybolan tespitler, gerçek bir lezyonu değil çoğunlukla görsel bir gürültüyü temsil eder. K bileşeni ardışık karelerdeki maske örtüşmesini ölçtüğü için, böyle anlık yanlış pozitifleri filtreleyebilir. Ancak bu hipotezi sayısal olarak kanıtlamak için video bazlı bir veri seti üzerinde ayrı bir ablasyon çalışması gerekiyor — bu çalışma görüntü bazlı Kvasir-SEG ile sınırlı kaldı.
+
+**Yanlış pozitiflerin klinik maliyeti.** Hassan ve diğerlerinin meta-analizi [10] AI destekli CADe sistemlerinin polip tespit oranını yaklaşık %44 artırdığını gösteriyor. Bu büyük bir kazanım. Fakat aynı çalışma, klinik benimsemenin önündeki en önemli engelin yanlış pozitif oranı olduğunu vurguluyor. Bizim 0.873 precision değerimiz, bu sorunun göreli olarak kontrol altında olduğunu işaret ediyor. Yine de bu rakam tek başına yeterli değil; klinik kabul için yanlış pozitif/dakika gibi zamansal metrikler de önemli ve bunların ölçülmesi prospektif çalışmaları gerektiriyor.
+
+Sistem performansı açısından da olumlu sonuçlar elde edildi. Ortalama gecikme 20 ms civarında. Daha önemlisi, gecikmenin 95. yüzdelik değeri (P95) 64 ms — yani en kötü senaryolarda bile sistem 100 ms'nin altında yanıt veriyor. Bu, klinik akışta klinisyenin algılayabileceği bir gecikmeye yol açmıyor demektir.
+
+**Eğitim sürecinden notlar.** Şekil 3'teki eğitim eğrilerine bakıldığında modelin ilk 30 epoch'ta hızla öğrendiği, 50. epoch civarında bir platoya girdiği ve 71. epoch'ta erken durdurma kriterinin tetiklendiği görülüyor. Erken durdurma için belirlenen sabır değeri (patience=20) ve momentum 0.937 ile kosinüs azaltma kombinasyonu bu veri seti boyutu için işe yaradı; aşırı öğrenme gözlenmedi.
 
 ### 5.1. Sınırlılıklar
 
-Bu çalışmanın üç ana sınırlılığı vardır:
+Çalışmanın bazı sınırlılıkları açıkça ortaya konulmalıdır:
 
-1. **Veri seti çeşitliliği.** Kvasir-SEG yalnızca tek bir merkezden (Vestre Viken) toplanmıştır; bu çoklu-merkezli genellemeyi sınırlandırabilir. CVC-ColonDB ve ETIS-Larib ile dış doğrulama yapılması ileri çalışma kapsamında değerlendirilmelidir.
-2. **Video düzeyinde değerlendirme.** Bu çalışma görüntü tabanlı bir veri seti üzerinde çalışmıştır; gerçek video sekanslarındaki hareket bulanıklığı, ışıklandırma değişiklikleri ve hızlı kamera hareketleri gibi gerçek-dünya bozulmaları ayrı incelenmemiştir.
-3. **Klinik geçerleme.** Sistem henüz prospektif klinik bir çalışma ile değerlendirilmemiştir; raporlanan klinik faydası retrospektif veri üzerindendir.
+1. **Veri kaynağı tekliği.** Kvasir-SEG, Norveç'teki Vestre Viken Health Trust merkezinden toplanan görüntülerden oluşuyor. Tek bir merkezden gelen veriler, başka coğrafyalardaki hasta popülasyonlarına veya farklı endoskop cihazlarına genelleme yapma kapasitesini sınırlayabilir. CVC-ColonDB veya ETIS-Larib gibi başka veri setleri üzerinde dış doğrulama yapılması, sistemin gerçek dağıtım kapasitesini ölçmek için gerekli.
+
+2. **Görüntü tabanlı değerlendirme.** Çalışma bağımsız kareler üzerinde gerçekleştirildi. Oysa kolonoskopi gerçek bir video akışıdır; içinde hareket bulanıklığı, kamera titremesi ve ışıklandırma değişimleri vardır. Bu bozulmaların segmentasyon doğruluğuna etkisi bu çalışmada test edilmedi. Konumsal kararlılık (K) bileşeninin fiili katkısı da ancak gerçek video sekansları üzerinde değerlendirilebilir.
+
+3. **Klinik geçerleme eksikliği.** Sistemin klinik faydası şu an sadece retrospektif veri üzerinden tahmin edilebiliyor. Gerçek değer, prospektif bir klinik çalışmayla (örneğin adenom tespit oranı üzerinde randomize karşılaştırma) ölçülebilir.
 
 ### 5.2. Etik Hususlar
 
-Kvasir-SEG veri seti, hasta kimlikleri silinerek anonimleştirilmiş ve etik kurul onayıyla yayınlanmıştır. Bu çalışmada veri seti üzerinde herhangi bir geri-tanımlama girişimi yapılmamıştır. Önerilen sistem klinik bir karar destek aracıdır; nihai klinik karar hekime aittir ve sistem hiçbir koşulda otonom tıbbi karar mekanizması olarak konumlandırılmamaktadır.
+Kvasir-SEG, hasta kimlikleri silinerek anonimleştirilmiş ve etik kurul onayıyla halka açık olarak yayınlanmış bir veri setidir. Bu çalışmada veri seti üzerinde geri-tanımlama yönünde hiçbir girişim yapılmamıştır.
+
+Önerilen sistemin nasıl konumlandırıldığını da açıkça ifade etmek gerekir: sistem **klinik karar destek** aracıdır, yani hekime yardım etmek üzere tasarlanmıştır. Sistem hiçbir koşulda otonom tıbbi karar mekanizması olarak çalışmaz. Polip tespiti ya da herhangi bir klinik karar nihai olarak hekime aittir; sistem yalnızca dikkat yönlendirici bir araçtır.
 
 ---
 
 ## 6. Sonuç
 
-Bu çalışmada, kolonoskopi videolarında gerçek zamanlı polip segmentasyonu yapan ve segmentasyon çıktısı üzerinden klinisyene yapılandırılmış risk seviyesi öneren bütünleşik bir karar destek sistemi önerilmiştir. Sistem, üç ana bileşenden — (i) YOLOv8-Seg tabanlı piksel düzeyinde segmentasyon, (ii) maske geometrisi ve zamansal tutarlılıktan türetilen dört boyutlu özellik vektörü, (iii) üç seviyeli risk fonksiyonu — oluşmaktadır. Kvasir-SEG veri seti üzerinde stratifiye 80/10/10 bölme ile yürütülen değerlendirme, önerilen yaklaşımın hem segmentasyon doğruluğu (test seti Dice = 0.858) hem de gerçek zamanlı işlem hızı (T4 GPU üzerinde 49.6 FPS) açısından klinik kullanılabilirlik eşiklerine ulaştığını göstermektedir. Önerilen yapılandırılmış risk skorlamasının, salt segmentasyon güvenine kıyasla yanlış pozitifleri azaltma potansiyeli teorik olarak ortaya konmuş; bu hipotezin niceliksel doğrulanması video-tabanlı bir veri seti üzerinde ek deney gerektirmektedir.
+Bu çalışmada, kolonoskopi videolarında gerçek zamanlı polip segmentasyonu yapan ve klinisyene yapılandırılmış risk önerisi sunan uçtan-uca bir karar destek sistemi önerildi. Sistem üç ana bileşen üzerine kurgulandı: YOLOv8-Seg tabanlı piksel düzeyinde segmentasyon, maske geometrisi ve zaman tutarlılığından türetilen dört boyutlu özellik vektörü ve üç seviyeli bir risk fonksiyonu.
 
-Gelecekteki çalışmalar beş ana eksende düşünülmektedir: (1) k-katlı çapraz doğrulama ve risk fonksiyonu bileşenleri (A, C, K, P) üzerinde sistematik ablasyon çalışmasının gerçekleştirilmesi; (2) sistemin çoklu merkezli veri setleri (CVC-ColonDB, ETIS-Larib) ile genelleme yeteneğinin test edilmesi; (3) transformer tabanlı omurgaların (örn. SegFormer, Mask2Former) YOLOv8-Seg ile karşılaştırılması; (4) Jetson sınıfı gömülü cihazlar üzerinde TensorRT optimizasyonu sonrası uçta dağıtım performansının ölçülmesi; (5) prospektif klinik bir çalışma ile gerçek zamanlı uyarıların adenom tespit oranına (ADR) etkisinin değerlendirilmesi.
+Kvasir-SEG üzerinde yapılan değerlendirmeden çıkan sonuçlar umut verici. Test setinde 0.858 Dice ve 0.792 mIoU değerleri, modelin sadece 3.4 milyon parametreye sahip olmasına rağmen literatürdeki ağır mimarilerle rekabet edebileceğini gösteriyor. Daha da önemlisi, T4 GPU üzerinde 49.6 FPS hızı ve 157 MB tepe bellek tüketimi, sistemin sadece masaüstü değil aynı zamanda Jetson sınıfı gömülü cihazlarda da çalışabileceğine işaret ediyor.
+
+Önerilen üç seviyeli risk fonksiyonu, ham segmentasyon güvenine kıyasla daha akıllı bir uyarı mekanizması sunmayı hedefliyor. Mevcut deneylerde bu mekanizmanın teorik tasarımı ortaya kondu; ancak K bileşeninin gerçek katkısını ölçmek için video tabanlı bir doğrulama çalışmasına ihtiyaç var.
+
+Bu çalışmanın doğal devamı olarak beş yön planlıyorum. İlki, k-katlı çapraz doğrulama ve risk fonksiyonu bileşenleri (A, C, K, P) üzerinde sistematik ablasyon — özellikle K bileşeninin yanlış pozitif filtreleme katkısını sayısal olarak göstermek. İkincisi, CVC-ColonDB ve ETIS-Larib veri setleriyle çoklu-merkezli genelleme testi. Üçüncüsü, son dönem yükselişte olan transformer tabanlı omurgaların (SegFormer, Mask2Former) YOLOv8-Seg ile karşılaştırılması. Dördüncüsü, Jetson Xavier NX üzerinde TensorRT optimizasyonu sonrası gerçek uç-cihaz performansının ölçülmesi. Beşincisi ve belki en önemlisi, gerçek bir hastanede prospektif klinik çalışma yürüterek sistemin adenom tespit oranı (ADR) üzerindeki etkisinin değerlendirilmesi.
+
+Klinik konuşlandırma için yapılması gereken yol uzun ama bu çalışma, en azından teknik fizibilite tarafının kapatılmasına bir katkı sağlamayı amaçlıyor.
 
 ---
 
