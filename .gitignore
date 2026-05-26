@@ -1,0 +1,40 @@
+# Veri seti — büyük, harici indirme; depoya konulmaz
+data/Kvasir-SEG/
+data/kvasir_yolo/
+data/*.zip
+data/*.mp4
+
+# Eğitim sırasında üretilen geçici dosyalar (raw eğitim klasörü)
+results/yolov8n_seg_kvasir/
+results/inference_demo/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# ONNX / TensorRT runtime modelleri (best.pt teslime dahil)
+*.onnx
+*.engine
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Notebook geçici dosyaları
+.ipynb_checkpoints/
+
+# Colab/Drive
+results_package.zip
+
+# Not: aşağıdakiler teslime dahildir, gitignore EDİLMEMEKTEDİR:
+#  - results/best.pt           (eğitilmiş model)
+#  - results/eval_report/      (paper_tables.csv + qualitative_grid.png)
+#  - results/training_log.csv  (epoch-by-epoch metrikler)
+#  - results/training_curves.png
+#  - results/confusion_matrix.png
+#  - gorseller/*.png           (makaledeki tüm şekiller)

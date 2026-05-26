@@ -1,0 +1,11 @@
+Metric,Value
+mAP@0.5 (box),0.8703
+mAP@0.5 (seg),0.8757
+mIoU,0.7923 +/- 0.2270
+Dice,0.8584 +/- 0.2070
+F1,0.8584
+Precision (seg),0.8733
+Recall (seg),0.8158
+Latency (ms),20.17
+FPS,49.58
+GPU Peak (MB),157.2
