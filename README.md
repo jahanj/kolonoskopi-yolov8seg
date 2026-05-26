@@ -1,137 +1,192 @@
 # Kolonoskopi Videolarında YOLOv8-Seg Tabanlı Gerçek Zamanlı Polip Segmentasyonu ve Klinik Karar Destek Sistemi
 
-Bu depo, Beykoz Üniversitesi Yazılım Mühendisliği bölümünde verilen "Video Segmentasyonu ve Karar Destek Sistemi" ödevi için hazırlanmıştır.
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.1+-EE4C2C.svg)
+![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLOv8--Seg-yellow.svg)
+![Dataset](https://img.shields.io/badge/Dataset-Kvasir--SEG-green.svg)
+![Status](https://img.shields.io/badge/Status-Akademik%20%C3%96dev-success.svg)
 
-**Yazar:** Mohammadhossein Jahanbani (Öğrenci No: 2504040166) — jahanbanilmu@gmail.com
+Bu depo, **Beykoz Üniversitesi Yazılım Mühendisliği** bölümünde verilen "Video Segmentasyonu ve Karar Destek Sistemi" ödevi için hazırlanmıştır. Çalışmanın hedefi, kolonoskopi videolarında gerçek zamanlı polip segmentasyonu yaparak segmentasyon çıktısı üzerinden klinisyene yapılandırılmış risk seviyesi öneren bütünleşik bir karar destek sistemidir.
 
-> **Akademik notu:** Bu depo bir başlangıç şablonu / referans uygulama olarak hazırlanmıştır. Makale Bulgular bölümündeki tablolarda boş bırakılan `[____]` alanları **öğrencinin kendi koşturduğu deney sonuçlarıyla** doldurulmalıdır. Aşağıdaki "Tekrar üretme adımları" bölümünü takip ederek gerçek sayıları üretebilirsiniz.
+> **Yazar:** Mohammadhossein Jahanbani — Öğrenci No: 2504040166 — ✉️ jahanbanilmu@gmail.com
 
-## İçindekiler
+---
 
-- `makale.md` — Türkçe akademik makale (IMRaD, IEEE atıf)
-- `kod/preprocess.py` — Kvasir-SEG → YOLOv8-Seg formatı dönüşümü
-- `kod/train.py` — YOLOv8n-Seg eğitimi
-- `kod/decision_support.py` — Karar destek modülü (özellik çıkarımı + risk skorlama)
-- `kod/inference.py` — Video/görüntü üzerinde uçtan-uca çıkarım + risk uyarısı
-- `kod/evaluate.py` — Segmentasyon ve sistem metriklerinin hesaplanması
-- `kod/requirements.txt` — Python bağımlılıkları
-- `data/` — Veri seti yer tutucu (Kvasir-SEG indirin)
-- `results/` — Eğitim/değerlendirme çıktıları (deneylerden sonra dolacaktır)
-- `gorseller/` — Makale için üretilen şekiller
+## 🎯 Özet
 
-## Sistem Mimarisi
+| Bileşen | Detay |
+|---|---|
+| **Veri seti** | Kvasir-SEG (1.000 kolonoskopi görüntüsü + uzman maskeleri) |
+| **Mimari** | Ultralytics YOLOv8n-Seg (3.4 M parametre) |
+| **Eğitim** | NVIDIA T4 GPU, 71 epoch (erken durdurma), SGD + kosinüs LR |
+| **Karar destek** | 4 öznitelik (A,C,K,P) → 3 seviyeli risk (Düşük / Orta / Yüksek) |
+| **Çıktı** | Gerçek zamanlı maske + risk uyarısı + klinisyen overlay |
+
+## 📊 Sonuçlar
+
+### Segmentasyon performansı (Kvasir-SEG test seti, n=100)
+
+| Metrik | Bu Çalışma | PraNet [Fan 2020] | U-Net |
+|---|---|---|---|
+| **Dice** | **0.858 ± 0.207** | 0.898 | 0.818 |
+| **mIoU** | **0.792 ± 0.227** | 0.840 | — |
+| **mAP@0.5 (seg)** | **0.876** | 0.879 | — |
+| **Parametre** | **3.4 M** | 32.5 M | 31.0 M |
+| **FPS** | **49.6** | ~30 | ~25 |
+
+> ✨ **Çıkarım:** PraNet'ten %4 daha düşük Dice, **10 kat daha az parametre** ve **%65 daha yüksek FPS**. Klinik konuşlandırma için daha iyi denge.
+
+### Sistem performansı
+
+| Metrik | Değer |
+|---|---|
+| FPS (T4 GPU, 640×640, batch=1) | **49.58** |
+| Ortalama gecikme | 20.2 ms |
+| P95 gecikme | 64.1 ms |
+| GPU tepe bellek | 157 MB |
+
+## 🖼️ Görsel Sonuçlar
+
+### Niteliksel segmentasyon karşılaştırması
+![Qualitative grid](gorseller/qualitative_grid.png)
+*Test setinden seçilmiş 4 örnek için: (sol) orijinal, (orta) YOLOv8-Seg tahmini, (sağ) ground truth.*
+
+### Eğitim eğrileri
+![Training curves](gorseller/training_curves.png)
+*Eğitim/doğrulama kayıpları ve Precision/Recall/mAP eğrileri (71 epoch, erken durdurma).*
+
+### Karışıklık matrisi & PR eğrisi
+| | |
+|---|---|
+| ![Confusion matrix](gorseller/confusion_matrix.png) | ![PR curve](gorseller/mask_pr_curve.png) |
+
+## 🏗️ Sistem Mimarisi
 
 ```
 Video → Ön İşleme → YOLOv8-Seg → Özellik Çıkarımı (A,C,K,P) → Risk Skoru → Klinisyen Uyarısı
 ```
 
-Detaylı diyagram için makale Şekil 1'e bakınız.
+Bileşenler:
 
-## Tekrar Üretme Adımları
+1. **Ön İşleme** — 640×640 letterbox, ImageNet normalizasyonu, augmentation
+2. **Segmentasyon** — CSPDarknet backbone + PAN-FPN neck + anchor-free head + maske prototipleri
+3. **Özellik Çıkarımı** — Normalleştirilmiş alan (A), güven (C), zamansal kararlılık (K), sınır pürüzlülüğü (P)
+4. **Karar Destek** — `R = 0.45·C + 0.25·A + 0.20·K + 0.10·P` → {Düşük: R<0.40, Orta: 0.40≤R<0.70, Yüksek: R≥0.70}
+5. **EMA Yumuşatma** — Son 10 karenin α=0.6 EMA'sı (alarm flickering önler)
 
-### 1. Ortam kurulumu
+Detaylı diyagram ve denklemler için makaleye bakınız: [`makale.pdf`](makale.pdf)
+
+## 📁 Depo Yapısı
+
+```
+.
+├── makale.md / .pdf / .docx       # 21 sayfalık IMRaD akademik makale (Türkçe, IEEE atıf)
+├── kod/                            # Çalıştırılabilir Python kodları
+│   ├── preprocess.py               #   Kvasir-SEG → YOLO format dönüşümü
+│   ├── train.py                    #   YOLOv8n-Seg eğitim scripti
+│   ├── decision_support.py         #   A,C,K,P özellik çıkarımı + risk skorlama
+│   ├── inference.py                #   Video/görüntü pipeline + risk overlay
+│   ├── evaluate.py                 #   mAP/mIoU/Dice/FPS hesaplama
+│   └── requirements.txt
+├── kvasir_yolov8seg.ipynb         # Google Colab eğitim notebook'u (T4 GPU)
+├── gorseller/                      # Makaledeki tüm şekiller
+├── results/                        # Eğitim çıktıları
+│   ├── best.pt                     #   Eğitilmiş YOLOv8n-Seg ağırlığı
+│   ├── training_log.csv            #   Epoch-by-epoch metrikler
+│   ├── training_curves.png
+│   ├── confusion_matrix.png
+│   └── eval_report/
+│       ├── paper_tables.csv        #   Makale tabloları için ham değerler
+│       ├── eval_report.json
+│       ├── qualitative_grid.png
+│       └── ultralytics_val/        #   Ultralytics val çıktıları
+└── data/README.md                  # Kvasir-SEG indirme talimatı
+```
+
+## 🚀 Hızlı Başlangıç
+
+### Seçenek 1: Eğitilmiş modeli kullan (en kolay)
+
+```bash
+git clone https://github.com/jahanj/kolonoskopi-yolov8seg.git
+cd kolonoskopi-yolov8seg/kod
+pip install -r requirements.txt
+
+# Test görüntüsü/videosu üzerinde inferans
+python inference.py \
+    --weights ../results/best.pt \
+    --source  path/to/video.mp4 \
+    --out     ../results/demo
+```
+
+### Seçenek 2: Sıfırdan eğit
+
+**Google Colab (önerilen — ücretsiz T4 GPU, ~45 dk):**
+
+1. [`kvasir_yolov8seg.ipynb`](kvasir_yolov8seg.ipynb) dosyasını [Colab](https://colab.research.google.com)'a yükleyin
+2. **Runtime → Change runtime type → T4 GPU**
+3. **Runtime → Run all**
+4. Pipeline otomatik olarak: Kvasir-SEG'i indirir → YOLO formatına çevirir → eğitir → değerlendirir → `results_package.zip` üretir
+
+**Lokal (CUDA GPU gerektirir):**
 
 ```bash
 cd kod
-python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### 2. Veri setini indirme
-
-Kvasir-SEG, Simula Research Laboratory tarafından halka açık olarak yayınlanmıştır:
-
-```bash
-mkdir -p ../data
-cd ../data
-wget https://datasets.simula.no/downloads/kvasir-seg.zip
-unzip kvasir-seg.zip -d Kvasir-SEG
-```
-
-Sonuçta `data/Kvasir-SEG/{images,masks}/` yapısına sahip olmalısınız.
-
-### 3. YOLO formatına dönüştürme
-
-```bash
 python preprocess.py --src ../data/Kvasir-SEG --dst ../data/kvasir_yolo
+python train.py --data ../data/kvasir_yolo/dataset.yaml --epochs 100 --batch 16
+python evaluate.py --weights ../results/best.pt --data ../data/kvasir_yolo/dataset.yaml
 ```
 
-Bu komut, stratifiye 80/10/10 bölmesini oluşturur ve `data/kvasir_yolo/dataset.yaml` üretir.
+## 🔄 Tekrarlanabilirlik
 
-### 4. Eğitim
+- `seed=42` tüm rastgele bileşenler için sabit (`train.py`, `preprocess.py`, notebook)
+- PyTorch deterministik mod etkin (`torch.backends.cudnn.deterministic=True`)
+- Hiperparametreler makale Tablo 2 ile birebir uyumlu, kodda açıkça yazılı
 
-```bash
-python train.py --data ../data/kvasir_yolo/dataset.yaml --epochs 100 --batch 16 --device 0
+## 📚 Veri Seti Atıfı
+
+```bibtex
+@inproceedings{jha2020kvasir,
+  title={Kvasir-SEG: A Segmented Polyp Dataset},
+  author={Jha, Debesh and Smedsrud, Pia H. and Riegler, Michael A. and
+          Halvorsen, Pål and de Lange, Thomas and Johansen, Dag and
+          Johansen, Håvard D.},
+  booktitle={MultiMedia Modeling (MMM)},
+  pages={451--462},
+  year={2020},
+  publisher={Springer}
+}
 ```
 
-Sonuç dizini: `results/yolov8n_seg_kvasir/` (en iyi ağırlık `weights/best.pt`).
+İndirme: https://datasets.simula.no/kvasir-seg/
 
-### 5. Değerlendirme (makale tabloları için)
+## 📖 Anahtar Kaynaklar
 
-```bash
-python evaluate.py \
-    --weights ../results/yolov8n_seg_kvasir/weights/best.pt \
-    --data    ../data/kvasir_yolo/dataset.yaml \
-    --out     ../results/eval_report
-```
+Makaledeki tam atıf listesi (18 kaynak, IEEE stili) için [`makale.md`](makale.md#kaynakça) bölümüne bakınız.
 
-Üretilen dosyalar:
-- `results/eval_report/eval_report.json` — Tüm metrikler.
-- `results/eval_report/paper_tables.csv` — Tablo 4 ve Tablo 6'ya doğrudan yapıştırılabilir değerler.
-- `results/eval_report/ultralytics_val/*.png` — Confusion matrix, PR curve, vb.
+- **U-Net** — Ronneberger et al. (MICCAI 2015)
+- **PraNet** — Fan et al. (MICCAI 2020) — polip segmentasyonu SOTA
+- **Kvasir-SEG** — Jha et al. (MMM 2020) — veri seti
+- **YOLOv8** — Jocher et al. (Ultralytics 2023)
+- **CADe klinik faydası** — Wang et al. (Gut 2019), Repici et al. (Gastroenterology 2020)
+- **Meta-analiz** — Hassan et al. (Gastrointest Endosc 2021)
 
-### 6. Çıkarım demosu
+## ⚖️ Akademik & Etik Hususlar
 
-Video üzerinde:
-```bash
-python inference.py \
-    --weights ../results/yolov8n_seg_kvasir/weights/best.pt \
-    --source  ../data/sample.mp4 \
-    --out     ../results/inference_demo
-```
+- **Veri etiği:** Kvasir-SEG, etik kurul onaylı ve anonimleştirilmiş bir açık veri setidir; bu çalışmada geri-tanımlama girişimi yapılmamıştır.
+- **Klinik konumlandırma:** Sistem **klinik karar destek aracıdır**; otonom tıbbi karar mekanizması değildir. Nihai klinik karar hekime aittir.
+- **Lisans:** Kod akademik kullanım için açıktır. Veri seti kendi lisansına tabidir (Kvasir-SEG: CC BY-NC 4.0).
 
-Görüntü klasörü üzerinde (örneğin test seti):
-```bash
-python inference.py \
-    --weights ../results/yolov8n_seg_kvasir/weights/best.pt \
-    --source  ../data/kvasir_yolo/images/test \
-    --out     ../results/inference_demo \
-    --image-mode
-```
+## 📝 Atıf
 
-### 7. Makale tablolarını güncelleme
-
-`results/eval_report/paper_tables.csv` dosyasındaki değerleri `makale.md` içindeki Tablo 4, Tablo 6 ve Tablo 7'deki `[____]` alanlarına yapıştırın.
-
-## Donanım Önerisi
-
-| Bileşen | Asgari | Önerilen |
-|---------|--------|----------|
-| GPU     | NVIDIA GTX 1660 (6 GB) | NVIDIA RTX 3060 (12 GB) |
-| RAM     | 8 GB    | 16 GB     |
-| Depo    | 5 GB    | 20 GB     |
-| Python  | 3.9+    | 3.10+     |
-
-## Tekrarlanabilirlik
-
-- `seed=42` tüm rastgele bileşenler için sabitlenmiştir (`train.py`, `preprocess.py`).
-- PyTorch deterministik mod etkindir.
-- Hiperparametreler `train.py` içinde açıkça yazılıdır ve makale Tablo 2 ile birebir uyumludur.
-
-## Veri Seti Atıfı
+Bu çalışmayı kullanırsanız:
 
 ```
-Jha, D., Smedsrud, P. H., Riegler, M. A., Halvorsen, P., de Lange, T., Johansen, D., & Johansen, H. D. (2020).
-Kvasir-SEG: A Segmented Polyp Dataset. In MultiMedia Modeling (MMM), Springer, pp. 451-462.
+Jahanbani, M. (2026). Kolonoskopi Videolarında YOLOv8-Seg Tabanlı Gerçek Zamanlı
+Polip Segmentasyonu ve Klinik Karar Destek Sistemi. Beykoz Üniversitesi,
+Yazılım Mühendisliği. https://github.com/jahanj/kolonoskopi-yolov8seg
 ```
 
-## Lisans
+---
 
-- Kod: MIT License
-- Veri seti: Kvasir-SEG kendi lisansına tabidir (CC BY-NC 4.0).
-- Makale: Akademik kullanım için.
-
-## Atıf
-
-Bu çalışmayı kullanırsanız, lütfen `makale.md` içindeki yazar bilgileriyle atıfta bulunun.
+*Beykoz Üniversitesi — Video Segmentasyonu ve Karar Destek Sistemi Ödevi — Mayıs 2026*
